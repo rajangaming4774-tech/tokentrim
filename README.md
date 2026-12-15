@@ -6,7 +6,7 @@ TokenTrim is a free calculator for engineers and founders who build on LLM APIs.
 
 > 🚧 Work in progress: Round 1 take-home for Meterline (a fictional company).
 
-- **Live:** _coming soon_
+- **Live:** https://tokentrim-one.vercel.app
 - **Demo video:** _coming soon_
 
 ## Quick start
