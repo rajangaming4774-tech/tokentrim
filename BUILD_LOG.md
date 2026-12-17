@@ -23,13 +23,13 @@ The brief arrived on 2026-12-15, so the 6-day window is 15–20 December, due 21
 
 ## Day 3 — 2026-12-17
 **Hours worked:** 0
-**Shipped today:** Nothing. [one-line reason]
+**Shipped today:** Nothing. College work took the day.
 **Learned:** -
 **Stuck on:** -
 **Tomorrow:** Cost engine and tests.
 
 ## Day 4 — 2026-12-18
-**Hours worked:** [fill in]
+**Hours worked:** 2
 **Shipped today:** The cost engine (`src/engine/costEngine.ts`): pure TypeScript, no LLM. It prices each workload line from the published per-token prices, then applies the levers in a fixed order (downgrade, routing, caching, batch/off-peak), each one to the cost left over by the one before, and reports Meterline's 20% separately on what's left. Also a top-3 model comparison per line. Added quality tiers (`src/data/tiers.ts`), 13 engine tests (17 in total, all passing), TESTS.md and a first version of MODEL_TIERS.md.
 **Learned:** Lever order changes the answer. Caching first would make the expensive model look cheaper and hide the downgrade saving, then count it again after the switch. Downgrade has to go first, because every other lever depends on which model you end up on. Writing the "savings add up to the total" test made this concrete: if the levers double-count, the sum is bigger than the real difference.
 **Stuck on:** The quality tiers are still the providers' own size classes (flagship, mid, small). The brief wants a public benchmark behind each placement, and I haven't found sources for every task type yet. Also, cache-write costs depend on how often the cache goes cold, which depends on traffic I can't see.
