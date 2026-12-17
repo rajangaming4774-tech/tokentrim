@@ -1,6 +1,15 @@
 # Build log
 
-## Day 1 — 2026-12-16
+The brief arrived on 2026-12-15, so the 6-day window is 15–20 December, due 21 December.
+
+## Day 1 — 2026-12-15
+**Hours worked:** 0
+**Shipped today:** Nothing. The brief arrived today.
+**Learned:** -
+**Stuck on:** -
+**Tomorrow:** Set up the repo, CI and the price list.
+
+## Day 2 — 2026-12-16
 **Hours worked:** 1
 **Shipped today:** Named the tool TokenTrim. Set up Next.js + TypeScript + Tailwind, vitest, and a GitHub Actions workflow (lint, type-check, tests). Researched official prices for 21 models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Together AI, stored them as typed data in `src/data/models.ts`, and documented every price in `PRICING_SOURCES.md`. Added 4 tests that check the price data. Deployed to Vercel (https://tokentrim-one.vercel.app). Fixed the first CI failure (Next.js route types weren't generated before `tsc`).
 **Learned:** Pricing levers differ by provider. OpenAI and Anthropic now charge to *write* the cache (1.25x input), so caching only pays off after the first re-use. Gemini 4 caching is implicit only. DeepSeek has no Batch API, but its off-peak hours are half price, which is the same lever for traffic that can wait. Gemini 3.8 Flash's price doubles on 1 Jan 2027, so reports need a "prices checked on" date.
@@ -11,3 +20,24 @@
 - Prices use the standard tier, global region and short-context rates. Priority tiers and regional uplifts are out of scope.
 - DeepSeek uses peak prices as the list price (the conservative choice). Off-peak is the "can wait" lever.
 - The Meterline discount is a flat 20% off list price, as the brief says.
+
+## Day 3 — 2026-12-17
+**Hours worked:** 0
+**Shipped today:** Nothing. [one-line reason]
+**Learned:** -
+**Stuck on:** -
+**Tomorrow:** Cost engine and tests.
+
+## Day 4 — 2026-12-18
+**Hours worked:** [fill in]
+**Shipped today:** The cost engine (`src/engine/costEngine.ts`): pure TypeScript, no LLM. It prices each workload line from the published per-token prices, then applies the levers in a fixed order (downgrade, routing, caching, batch/off-peak), each one to the cost left over by the one before, and reports Meterline's 20% separately on what's left. Also a top-3 model comparison per line. Added quality tiers (`src/data/tiers.ts`), 13 engine tests (17 in total, all passing), TESTS.md and a first version of MODEL_TIERS.md.
+**Learned:** Lever order changes the answer. Caching first would make the expensive model look cheaper and hide the downgrade saving, then count it again after the switch. Downgrade has to go first, because every other lever depends on which model you end up on. Writing the "savings add up to the total" test made this concrete: if the levers double-count, the sum is bigger than the real difference.
+**Stuck on:** The quality tiers are still the providers' own size classes (flagship, mid, small). The brief wants a public benchmark behind each placement, and I haven't found sources for every task type yet. Also, cache-write costs depend on how often the cache goes cold, which depends on traffic I can't see.
+**Tomorrow:** Workload form with several lines, saved across reloads, and the results page with headline numbers, per-line breakdown and the lever chart. Find benchmark sources for MODEL_TIERS.md.
+
+**Assumptions made today:**
+- Routing: 30% of requests are easy enough for a small model. This is a conservative middle guess for workloads that mix simple and hard requests. It is one constant (`ROUTING_EASY_SHARE`) so the results page can show it and it's easy to change.
+- Caching: 5% of cached-prefix tokens are cache writes and 95% are reads, which assumes steady traffic keeps the cache warm.
+- Batch and caching discounts stack: batch is applied to the already-cached cost.
+- Routing goes to the cheapest small model across all providers, because Meterline is a cross-provider gateway.
+- Downgrade never moves to a model below the user's quality bar, and keeps the current model if nothing eligible is cheaper.
